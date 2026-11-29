@@ -6,17 +6,23 @@ _DIR = Path(__file__).resolve().parent
 if str(_DIR) not in sys.path:
     sys.path.insert(0, str(_DIR))
 
-from ai.xiangqi_agents import XiangqiMCTSAgent, XiangqiMinimaxAgent
-from game.xiangqi_state import Side, XiangqiState
-from ui.xiangqi_cli import AgentComparisonUI, XiangqiUI
+from ai.caro_agents_thực_tế import (
+    AgentMCTS_CờTướng as XiangqiMCTSAgent,
+    AgentMinimax_CờTướng as XiangqiMinimaxAgent,
+)
+from game.caro_thực_tế import Bên as Side, TrạngThái_CờTướng as XiangqiState
+from ui.giao_diện_cờ_tướng import (
+    GiaoDiện_CờTướng as XiangqiUI,
+    GiaoDiện_So_Sánh_Agent as AgentComparisonUI,
+)
 
 
 # Tao agent Minimax hoac MCTS theo lua chon 1/2
 def create_agent(choice: str):
     if choice == "1":
-        return "Minimax (do sau 2)", XiangqiMinimaxAgent(depth=2)
+        return "Minimax (do sau 2)", XiangqiMinimaxAgent(độ_sâu=2)
     if choice == "2":
-        return "MCTS (50 lan lap)", XiangqiMCTSAgent(iterations=50)
+        return "MCTS (50 lan lap)", XiangqiMCTSAgent(lần_lặp=50)
     raise ValueError("Lua chon agent khong hop le.")
 
 
@@ -39,37 +45,37 @@ def play_human_vs_ai():
     while True:
         side_choice = input("Ban muon cam quan nao? (1: DO di truoc, 2: DEN di sau): ").strip()
         if side_choice in {"1", "2"}:
-            human_side = Side.RED if side_choice == "1" else Side.BLACK
+            human_side = Side.ĐỎ if side_choice == "1" else Side.ĐEN
             break
         print("[!] Vui long nhap 1 hoac 2.")
 
     state = XiangqiState()
     rng = Random(42)
 
-    while not state.is_terminal():
-        XiangqiUI.display_board(state)
-        XiangqiUI.display_game_info(state)
-        if not state.get_legal_moves():
+    while not state.kết_thúc():
+        XiangqiUI.hiển_thị_bàn_cờ(state)
+        XiangqiUI.hiển_thị_thông_tin_trò_chơi(state)
+        if not state._lấy_nước_hợp_lệ():
             print("[!] Khong con nuoc hop le.")
             break
 
-        if state.turn == human_side:
-            move = XiangqiUI.input_move(state)
+        if state.bên_đi == human_side:
+            move = XiangqiUI.nhập_nước(state)
             if move is None:
                 print("[*] Ban da thoat van dau.")
                 return
         else:
             print(f"[*] {ai_name} dang suy nghi...")
-            result = agent.select_move(state, rng)
-            move = result.move
-            AgentComparisonUI.display_agent_move(
-                ai_name, move, result.value, result.iterations
+            result = agent.chọn_nước(state, rng)
+            move = result.nước
+            AgentComparisonUI.hiển_thị_nước_agent(
+                ai_name, move, result.giá_trị, result.lần_lặp
             )
-        state = state.apply_move(move)
+        state = state.đi_nước(move)
 
-    XiangqiUI.display_board(state)
-    XiangqiUI.display_game_info(state)
-    XiangqiUI.display_history(state)
+    XiangqiUI.hiển_thị_bàn_cờ(state)
+    XiangqiUI.hiển_thị_thông_tin_trò_chơi(state)
+    XiangqiUI.hiển_thị_lịch_sử(state)
 
 
 # Chay che do hai AI tu dau voi nhau toi da max_moves nuoc
@@ -79,28 +85,28 @@ def play_ai_vs_ai(max_moves: int = 40):
     state = XiangqiState()
     rng = Random(42)
 
-    while not state.is_terminal() and len(state.move_history) < max_moves:
-        XiangqiUI.display_board(state)
-        if not state.get_legal_moves():
+    while not state.kết_thúc() and len(state.lịch_sử_nước) < max_moves:
+        XiangqiUI.hiển_thị_bàn_cờ(state)
+        if not state._lấy_nước_hợp_lệ():
             break
-        if state.turn == Side.RED:
-            result = red_agent.select_move(state, rng)
-            AgentComparisonUI.display_agent_move(
-                f"DO - {red_name}", result.move, result.value, result.iterations
+        if state.bên_đi == Side.ĐỎ:
+            result = red_agent.chọn_nước(state, rng)
+            AgentComparisonUI.hiển_thị_nước_agent(
+                f"DO - {red_name}", result.nước, result.giá_trị, result.lần_lặp
             )
         else:
-            result = black_agent.select_move(state, rng)
-            AgentComparisonUI.display_agent_move(
-                f"DEN - {black_name}", result.move, result.value, result.iterations
+            result = black_agent.chọn_nước(state, rng)
+            AgentComparisonUI.hiển_thị_nước_agent(
+                f"DEN - {black_name}", result.nước, result.giá_trị, result.lần_lặp
             )
-        state = state.apply_move(result.move)
+        state = state.đi_nước(result.nước)
 
-    XiangqiUI.display_board(state)
-    XiangqiUI.display_game_info(state)
-    XiangqiUI.display_stats(
+    XiangqiUI.hiển_thị_bàn_cờ(state)
+    XiangqiUI.hiển_thị_thông_tin_trò_chơi(state)
+    XiangqiUI.hiển_thị_thống_kê(
         {
-            "Tong so nuoc": len(state.move_history),
-            "Ket thuc": "Co" if state.is_terminal() else f"Dung sau {max_moves} nuoc",
+            "Tong so nuoc": len(state.lịch_sử_nước),
+            "Ket thuc": "Co" if state.kết_thúc() else f"Dung sau {max_moves} nuoc",
         }
     )
 
@@ -108,18 +114,18 @@ def play_ai_vs_ai(max_moves: int = 40):
 # Chay che do hai nguoi choi dau voi nhau qua terminal
 def play_human_vs_human():
     state = XiangqiState()
-    while not state.is_terminal():
-        XiangqiUI.display_board(state)
-        XiangqiUI.display_game_info(state)
-        move = XiangqiUI.input_move(state)
+    while not state.kết_thúc():
+        XiangqiUI.hiển_thị_bàn_cờ(state)
+        XiangqiUI.hiển_thị_thông_tin_trò_chơi(state)
+        move = XiangqiUI.nhập_nước(state)
         if move is None:
             print("[*] Da thoat van dau.")
             return
-        state = state.apply_move(move)
+        state = state.đi_nước(move)
 
-    XiangqiUI.display_board(state)
-    XiangqiUI.display_game_info(state)
-    XiangqiUI.display_history(state)
+    XiangqiUI.hiển_thị_bàn_cờ(state)
+    XiangqiUI.hiển_thị_thông_tin_trò_chơi(state)
+    XiangqiUI.hiển_thị_lịch_sử(state)
 
 
 # Menu chinh cho phep chon che do choi co tuong

@@ -1,84 +1,90 @@
-"""Xiangqi test - AI vs AI."""
+"""Test chạy cờ tướng - AI vs AI"""
+import sys
 from random import Random
-
-from ai.xiangqi_agents import XiangqiMCTSAgent
-from game.xiangqi_state import Side, XiangqiState
+from game.caro_thực_tế import TrạngThái_CờTướng, Bên
+from ai.caro_agents_thực_tế import AgentMCTS_CờTướng, AgentMinimax_CờTướng
 
 
 def test_ai_vs_ai():
-    """Test an AI vs AI match."""
-    print("\n" + "=" * 50)
-    print("TEST: MCTS vs MCTS - voi seed")
-    print("=" * 50 + "\n")
-
-    agent_mcts1 = XiangqiMCTSAgent(iterations=5)
-    agent_mcts2 = XiangqiMCTSAgent(iterations=5)
-
-    state = XiangqiState()
-    rng = Random(42)
-
-    move_count = 0
-    max_moves = 5
-
-    while not state.is_terminal() and move_count < max_moves:
-        move_count += 1
-
-        print(f"\n--- NUOC {move_count} ---")
-        print_board(state)
-
+    """Test chơi AI vs AI."""
+    print("\n" + "="*50)
+    print("TEST: MCTS vs MCTS - với seed")
+    print("="*50 + "\n")
+    
+    # Tạo agents - cả hai MCTS với lần lặp khác nhau
+    agent_mcts1 = AgentMCTS_CờTướng(lần_lặp=5)  # 5 lần lặp
+    agent_mcts2 = AgentMCTS_CờTướng(lần_lặp=5)  # 5 lần lặp
+    
+    # Tạo bàn cờ
+    trạng_thái = TrạngThái_CờTướng()
+    rng = Random(42)  # Fixed seed cho reproducibility
+    
+    nước_số = 0
+    max_nước = 5  # Chỉ chơi 5 nước để test nhanh
+    
+    while not trạng_thái.kết_thúc() and nước_số < max_nước:
+        nước_số += 1
+        
+        # Hiển thị bàn cờ
+        print(f"\n--- NUOC {nước_số} ---")
+        in_bàn_cờ(trạng_thái)
+        
         try:
-            if state.turn == Side.RED:
+            if trạng_thái.bên_đi == Bên.ĐỎ:
                 print("MCTS1 (DO) dang suy nghi...")
-                result = agent_mcts1.select_move(state, rng)
-                move = result.move
-                print(f"MCTS1 chon: ({move.from_pos} -> {move.to_pos})")
-                print(f"  - Gia tri: {result.value:.2f}")
+                kết_quả = agent_mcts1.chọn_nước(trạng_thái, rng)
+                nước = kết_quả.nước
+                print(f"MCTS1 chon: ({nước.từ_vị_trí} -> {nước.đến_vị_trí})")
+                print(f"  - Gia tri: {kết_quả.giá_trị:.2f}")
             else:
                 print("MCTS2 (DEN) dang suy nghi...")
-                result = agent_mcts2.select_move(state, rng)
-                move = result.move
-                print(f"MCTS2 chon: ({move.from_pos} -> {move.to_pos})")
-                print(f"  - Gia tri: {result.value:.2f}")
-
-            state = state.apply_move(move)
+                kết_quả = agent_mcts2.chọn_nước(trạng_thái, rng)
+                nước = kết_quả.nước
+                print(f"MCTS2 chon: ({nước.từ_vị_trí} -> {nước.đến_vị_trí})")
+                print(f"  - Gia tri: {kết_quả.giá_trị:.2f}")
+            
+            trạng_thái = trạng_thái.đi_nước(nước)
         except Exception as e:
             print(f"[ERR] {e}")
             import traceback
             traceback.print_exc()
             break
-
-    print("\n--- KET QUA ---")
-    print_board(state)
-
-    winner = state.get_winner()
-    if winner == Side.RED:
+    
+    # Kết thúc
+    print(f"\n--- KET QUA ---")
+    in_bàn_cờ(trạng_thái)
+    
+    người_thắng = trạng_thái.lấy_người_thắng()
+    if người_thắng == Bên.ĐỎ:
         print("[OK] MCTS1 (DO) thang!")
-    elif winner == Side.BLACK:
+    elif người_thắng == Bên.ĐEN:
         print("[OK] MCTS2 (DEN) thang!")
     else:
         print("[--] Hoa!")
+    
+    print(f"\nTong nuoc: {nước_số}")
 
-    print(f"\nTong nuoc: {move_count}")
 
-
-def print_board(state: XiangqiState):
-    """Print the board."""
+def in_bàn_cờ(trạng_thái: TrạngThái_CờTướng):
+    """In bàn cờ."""
+    # Hiển thị tọa độ cột
     print("     ", end="")
-    for col in range(state.COLS):
+    for col in range(trạng_thái.SỐ_CỘT):
         print(f"{col:2d}", end=" ")
     print()
-
-    for row in range(state.ROWS):
-        print(f"{row:2d}  ", end="")
-        for col in range(state.COLS):
-            piece = state.board.get((row, col))
-            if piece:
-                if piece.side == Side.RED:
-                    print(" o", end=" ")
+    
+    # Hiển thị các hàng
+    for hàng in range(trạng_thái.SỐ_HÀNG):
+        print(f"{hàng:2d}  ", end="")
+        for col in range(trạng_thái.SỐ_CỘT):
+            quân = trạng_thái.bàn.get((hàng, col))
+            if quân:
+                if quân.bên == Bên.ĐỎ:
+                    print(" o", end=" ")  # Red
                 else:
-                    print(" x", end=" ")
+                    print(" x", end=" ")  # Black
             else:
-                print(" .", end=" ")
+                print(" .", end=" ")  # Empty
         print()
     print()
 
