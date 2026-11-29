@@ -1,0 +1,11 @@
+[rules]
+size = 3 # Kich thuoc cua bang
+win_length = 3 # So luong quan de chien thang
+
+[verify]
+seed = 7 # Seed de sinh du lieu
+games = 10 # So luong game can kiem tra
+minimax_depth = 9 # Do sau toi da cua cay minimax
+guarded_depth = 2 # Do sau tim kiem cua cay minimax
+random_games = 20 # So luong game kiem tra ngau nhien
+output = "results/raw/stage1/verify_3x3.json" # Duong dan luu ket qua
