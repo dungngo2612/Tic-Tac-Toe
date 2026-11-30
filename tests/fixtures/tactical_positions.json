@@ -1,0 +1,9 @@
+[
+  {"id":"win-3","size":3,"connect":3,"moves":[0,3,1,4],"expected":[2],"goal":"win"},
+  {"id":"block-3","size":3,"connect":3,"moves":[0,4,1],"expected":[2],"goal":"block"},
+  {"id":"opposite-corners-3","size":3,"connect":3,"moves":[0,4,8],"expected":[1,3,5,7],"goal":"avoid_fork"},
+  {"id":"open-four-15","size":15,"connect":5,"moves":[108,0,109,2,110,4,111,6],"expected":[107,112],"goal":"win"},
+  {"id":"block-four-15","size":15,"connect":5,"moves":[108,109,0,110,2,111,4,112],"expected":[113],"goal":"block"},
+  {"id":"split-four-15","size":15,"connect":5,"moves":[107,0,108,2,110,4,111,6],"expected":[109],"goal":"win"},
+  {"id":"create-open-four-15","size":15,"connect":5,"moves":[109,0,110,2,111,4],"expected":[108,112],"goal":"create_threat"}
+]

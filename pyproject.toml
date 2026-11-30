@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tic-tac-toe-ai"
+version = "0.1.0"
+description = "Tic-Tac-Toe search algorithms and experiments"
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[project.optional-dependencies]
+plot = ["matplotlib>=3.8"]
+test = ["pytest>=8"]
+
+[project.scripts]
+tictactoe = "tictactoe.__main__:main"
+
+[tool.setuptools.package-data]
+tictactoe = ["web_assets/*.html", "web_assets/*.css", "web_assets/*.js", "web_assets/*.webp"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

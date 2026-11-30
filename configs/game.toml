@@ -1,0 +1,24 @@
+[game]
+board_size = 15
+win_length = 5
+seed = 7
+
+[minimax]
+depth = 2
+alpha_beta = true
+radius = 2
+candidate_limit = 8
+
+[hard]
+depth = 10
+radius = 2
+candidate_limit = 12
+seconds = 1.5
+forcing_plies = 6
+
+[mcts]
+iterations = 100
+c = 1.4
+rollout = "random"
+policy = "max_visits"
+radius = 2
