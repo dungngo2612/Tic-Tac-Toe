@@ -1,6 +1,6 @@
 # Cờ tướng
 
-- Người 1: `__init__.py`, `main_cờ_tướng.py`, `test_nước_hợp_lệ.py`.
+- Người 1(đã có): `__init__.py`, `main_cờ_tướng.py`, `test_nước_hợp_lệ.py`.
 - Người 3: `agents.py`, `web.py`, `test_ai_vs_ai.py`, `test_web.py`.
 - Người 4: `engine.py`, `README_CỜ_TƯỚNG.py`.
 
